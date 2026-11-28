@@ -32,19 +32,22 @@ jobs:
       - name: Build and test on an available iPhone
         shell: bash
         run: |
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
           device="$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          for runtime in sorted(devices, key=lambda key: tuple(int(n) for n in key.split(".iOS-")[-1].split("-")) if ".iOS-" in key else (), reverse=True):
-              if ".iOS-" not in runtime:
-                  continue
+          supported = tuple(map(int, sys.argv[1].split(".")[:2]))
+          def version(runtime):
+              return tuple(map(int, runtime.split(".iOS-")[1].split("-")))
+          runtimes = (key for key in devices if ".iOS-" in key and version(key)[:2] <= supported)
+          for runtime in sorted(runtimes, key=version, reverse=True):
               phone = next((item for item in devices[runtime] if item["name"].startswith("iPhone ")), None)
               if phone:
                   print(phone["udid"])
                   break
           else:
-              sys.exit("No available iPhone simulator")
-          ')"
+              sys.exit("No iPhone simulator available for SDK " + sys.argv[1])
+          ' "$sdk")"
           xcodebuild -version
           xcodebuild -project ios/StorybookKit.xcodeproj -scheme StorybookKit \
             -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \

@@ -110,6 +110,18 @@ class BrowserTests(unittest.TestCase):
         self.page.locator(".book-button").tap()
         expect(self.reader).to_have_attribute("data-step", "1")
 
+    def test_story_mode_pauses_on_touch_and_then_finishes_automatically(self):
+        self.page.locator(".book-button").tap()
+        self.page.locator("#mode").tap()
+        self.touch("robot")
+        resume = self.page.locator("#resume")
+        expect(resume).to_be_visible()
+        expect(self.reader).to_have_attribute("data-step", "0")
+        resume.tap()
+        expect(resume).to_be_hidden()
+        expect(self.reader).to_have_attribute("data-scene", "duet", timeout=20000)
+        self.stage("done")
+
     def test_editor_exports_a_story_that_can_play_offline(self):
         self.page.locator("#open-editor").tap()
         self.page.locator("#duplicate-book").tap()
