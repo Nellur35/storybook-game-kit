@@ -463,5 +463,6 @@
     }
   });
   renderLibrary();
+  if (window.StorybookNativePlayer) $('open-editor').hidden = true;
   window.AdventureLibrary = { books: () => [...books.values()], preview: book => open(book, true) };
 })();

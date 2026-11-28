@@ -1,0 +1,51 @@
+name: Storybook tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-browser:
+    name: Offline bundle and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -v
+
+  iphone:
+    name: iPhone simulator
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and test on an available iPhone
+        shell: bash
+        run: |
+          device="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, key=lambda key: tuple(int(n) for n in key.split(".iOS-")[-1].split("-")) if ".iOS-" in key else (), reverse=True):
+              if ".iOS-" not in runtime:
+                  continue
+              phone = next((item for item in devices[runtime] if item["name"].startswith("iPhone ")), None)
+              if phone:
+                  print(phone["udid"])
+                  break
+          else:
+              sys.exit("No available iPhone simulator")
+          ')"
+          xcodebuild -version
+          xcodebuild -project ios/StorybookKit.xcodeproj -scheme StorybookKit \
+            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+            -derivedDataPath "$RUNNER_TEMP/storybook" test

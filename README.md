@@ -45,4 +45,29 @@ pwsh -File tools/build-android.ps1 -SdkRoot 'C:/Android/Sdk' -JavaDirectory 'C:/
 
 ה־APK נוצר תחת `releases/storybook-kit-android.apk`. לבניית משחק אישי מוסיפים `-Pack 'data/local/my-story.json' -Book my-story`. המכשיר מציג את המשחק לרוחב. המסך נשאר דולק בחזית והחזרה למדף דורשת לחיצה ארוכה. החתימה נשמרת מקומית מחוץ לריפו. משתמשים בה שוב לבניית עדכונים של אותה אפליקציה.
 
+## אייפון
+
+שלד האפליקציה נמצא ב־[ios](ios), והוא מיועד ל־iPhone עם iOS 16 ומעלה. האפליקציה מציגה את המשחק לרוחב, טוענת את האיורים והצלילים מתוך החבילה ועובדת באופליין.
+
+1. במק פותחים ב־Xcode את `ios/StorybookKit.xcodeproj`. בוחרים בסכמה `StorybookKit` ובסימולטור iPhone, ולוחצים Run. האפליקציה מטמיעה כברירת מחדל את `play.html`.
+2. כדי להריץ באייפון מחברים אותו למק, בוחרים אותו ב־Xcode ומגדירים חשבון תחת Signing & Capabilities. בוחרים מזהה אפליקציה ייחודי אם המזהה לדוגמה תפוס. [הוראות ההרצה של Apple](https://developer.apple.com/documentation/Xcode/running-your-app-on-simulated-or-physical-devices)
+3. כדי לשים משחק אישי באפליקציה, מייצאים אותו מהעורך ושומרים בשם `ios/LocalGame/storybook-kit.html` או בונים אותו בפקודה שבהמשך. מריצים שוב מ־Xcode. תיקיית המשחק האישי מוחרגת מ־Git.
+
+```sh
+mkdir -p ios/LocalGame
+python3 tools/bundle.py ios/LocalGame/storybook-kit.html --pack data/local/my-story.json --book my-story
+```
+
+העורך מיועד לדפדפן במחשב. להפצה למכשירים נוספים נדרש מסלול הפצה וחתימה של Apple. [מידע על חשבון Apple למפתחים](https://developer.apple.com/help/account/basics/about-your-developer-account)
+
+## מריצים בדיקות
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+```
+
+הבדיקות בודקות את החבילה, את סדר הפעולות והאנימציות במשחק, את החזרה למדף בלי איבוד התקדמות ואת הייצוא מהעורך. בכל Pull Request הן רצות אוטומטית. בדיקת XCUITest בסימולטור iPhone פותחת את המשחק מתוך האפליקציה ובודקת את החזרה בלחיצה ארוכה. אפשר להריץ אותה גם דרך Product > Test ב־Xcode.
+
 [מקורות המדיה של הדוגמה](assets/demo/README.md)
