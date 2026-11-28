@@ -1,0 +1,75 @@
+{
+  "id": "robot",
+  "title": "הרובוט והפעמון הקטן",
+  "description": "התוף ממלא את החדר. הרובוט שומע צליל רק כשהוא משאיר רגע של שקט.",
+  "cover": "assets/demo/workshop.webp",
+  "color": "#386647",
+  "theme": {"tonic": 60, "bpm": 65, "arrangement": "music-box", "chords": [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 7]]},
+  "voiceSources": {"preview": "assets/demo/narration/{id}.mp3"},
+  "lines": {
+    "opening": {
+      "text": "בכל פעם שהתוף אמר בום, הרובוט קפץ. ליד החלון עמד פעמון קטן. בכל פעם שהוא ניסה לצלצל, בדיוק הגיע עוד בום.",
+      "cues": [{"at": 0.23, "motion": "bounce", "effect": "drum", "atSpot": "drum"}]
+    },
+    "listen-guide": {"text": "קודם נוגעים ברובוט כדי שיקשיב. אחר כך מצלצלים בפעמון שליד החלון."},
+    "listen-hint": {"text": "הרובוט עוד מקשיב לתוף. ניגע בו ונחכה איתו רגע."},
+    "quiet": {"text": "הרובוט הטה את הראש. עכשיו הוא היה מוכן לשמוע גם משהו קטן."},
+    "bell-hint": {"text": "עכשיו הגיע תור הפעמון הקטן שבצד השני של החדר."},
+    "heard": {"text": "טינג! הרובוט שמע את הפעמון עד הסוף. אפילו האנטנה שלו חייכה."},
+    "a-place": {"text": "הרובוט רצה לנגן עם שניהם. הוא חשב רגע. מה אם כל כלי יקבל תור?"},
+    "rhythm-guide": {"text": "מקשיבים. קודם התוף, אחר כך הפעמון. עכשיו אנחנו מנגנים באותו סדר."},
+    "drum-hint": {"text": "התוף מנגן ראשון."},
+    "bell-turn": {"text": "הפעמון מנגן שני."},
+    "ending": {
+      "text": "בום. רגע קטן. טינג! הרובוט חיכה עד שהצליל הסתיים, ורק אז רקד. כך היה מקום בחדר לשלושתם.",
+      "cues": [{"at": 0.69, "motion": "dance", "effect": "cheer", "atSpot": "robot"}]
+    }
+  },
+  "scenes": [
+    {
+      "id": "listen",
+      "title": "רגע של שקט",
+      "image": "assets/demo/workshop.webp",
+      "entry": ["opening"],
+      "guide": "listen-guide",
+      "hotspots": [
+        {"id": "robot", "label": "מקשיבים עם הרובוט", "icon": "🤖", "rect": [39, 27, 21, 42], "ambient": {"motion": "listen"}},
+        {"id": "bell", "label": "הפעמון הקטן", "icon": "🔔", "rect": [10, 53, 20, 27], "ambient": {"effect": "bell"}},
+        {"id": "drum", "label": "התוף", "icon": "🥁", "rect": [71, 57, 22, 31], "ambient": {"effect": "drum", "motion": "bounce"}}
+      ],
+      "actor": {"atlas": "assets/demo/robot-frames.webp", "pose": 0, "size": [28, 53], "at": [49, 74]},
+      "motions": {
+        "bounce": {"atlas": "assets/demo/robot-frames.webp", "frames": [0, 3, 4, 5, 0], "size": [28, 53], "from": [49, 74]},
+        "listen": {"atlas": "assets/demo/robot-frames.webp", "frames": [0, 0, 1, 1, 2, 2], "size": [28, 53], "from": [49, 74], "stay": true},
+        "hear": {"atlas": "assets/demo/robot-frames.webp", "frames": [2, 2, 3, 3, 5, 5], "size": [28, 53], "from": [49, 74], "stay": true}
+      },
+      "steps": [
+        {"tap": "robot", "motion": "listen", "line": "quiet", "hint": "listen-hint"},
+        {"tap": "bell", "motion": "hear", "effect": "bell", "line": "heard", "hint": "bell-hint"}
+      ],
+      "transition": "notes"
+    },
+    {
+      "id": "duet",
+      "title": "לכל צליל יש תור",
+      "image": "assets/demo/workshop.webp",
+      "entry": ["a-place"],
+      "guide": "rhythm-guide",
+      "demo": ["drum", "bell"],
+      "end": ["ending"],
+      "hotspots": [
+        {"id": "drum", "label": "תוף", "icon": "🥁", "rect": [71, 57, 22, 31], "ambient": {"effect": "drum"}},
+        {"id": "bell", "label": "פעמון", "icon": "🔔", "rect": [10, 53, 20, 27], "ambient": {"effect": "bell"}},
+        {"id": "robot", "label": "הרובוט", "rect": [39, 27, 21, 42], "ambient": {"motion": "dance"}}
+      ],
+      "actor": {"atlas": "assets/demo/robot-frames.webp", "pose": 5, "size": [28, 53], "at": [49, 74]},
+      "motions": {
+        "dance": {"atlas": "assets/demo/robot-frames.webp", "frames": [5, 3, 1, 4, 2, 4, 3, 5], "size": [28, 53], "from": [49, 74]}
+      },
+      "steps": [
+        {"tap": "drum", "effect": "drum", "hint": "drum-hint"},
+        {"tap": "bell", "effect": "bell", "hint": "bell-turn"}
+      ]
+    }
+  ]
+}

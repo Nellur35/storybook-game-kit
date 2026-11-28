@@ -1,0 +1,12 @@
+/.venv/
+__pycache__/
+/dist/
+/releases/
+/data/local/
+/assets/private/
+*.keystore
+*.p12
+*.jks
+*.pass
+.DS_Store
+Thumbs.db
