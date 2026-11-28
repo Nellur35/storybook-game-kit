@@ -4,6 +4,12 @@ __pycache__/
 /releases/
 /data/local/
 /assets/private/
+/ios/LocalGame/
+/ios/DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+*.ipa
 *.keystore
 *.p12
 *.jks
